@@ -1,9 +1,9 @@
 {
 	"id": "icon-file-type",
 	"name": "Icon File Type",
-	"version": "1.1.2",
+	"version": "1.2.0",
 	"minAppVersion": "1.0.0",
-	"description": "Show file-type icons in the file explorer for Office documents, PDFs, images, audio, video, archives and code files.",
+	"description": "Show crisp SVG file-type icons in the file explorer, bookmarks, search results, and tab headers.",
 	"author": "NunoMotaRicardo",
 	"authorUrl": "https://github.com/NunoMotaRicardo",
 	"isDesktopOnly": false

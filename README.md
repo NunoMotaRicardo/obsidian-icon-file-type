@@ -1,30 +1,33 @@
 # Icon File Type
 
-An [Obsidian](https://obsidian.md/) plugin that shows small file-type icons next to non-Markdown files in the **File Explorer** sidebar.
+An [Obsidian](https://obsidian.md/) plugin that shows crisp inline SVG file-type icons next to files in the **File Explorer**, **Bookmarks**, **Search results**, and **Tab headers**.
 
-Office documents, PDFs, images, audio, video, archives, code files, and eBooks each get a recognisable icon so you can distinguish them at a glance without relying on the filename extension alone.
+Markdown notes, Canvas boards, Bases, Office documents, PDFs, images, audio, video, archives, data files, code files, and eBooks each get a recognisable icon so you can distinguish them at a glance without relying on the filename extension alone.
 
 ## Features
 
-- Zero configuration — icons appear automatically on startup
-- Stays in sync: icons update when you rename, create, or delete files
-- Uses PNG icons for Office/PDF files and compact SVG badges for everything else
-- Lightweight: no external dependencies, no network calls
+- Zero configuration out of the box, with a settings tab when you want to customize
+- Supports **File Explorer**, **Bookmarks**, **Search results**, and **Tab headers** (each toggleable)
+- Optional toggles for Markdown (`.md`), Canvas (`.canvas`), and Base (`.base`) icons
+- Custom extension mappings (add new extensions or override built-ins) and hidden extensions list
+- Scales automatically with your theme's font size (`1em`) or a fixed pixel size
+- Lightweight inline SVG sprite: no external dependencies, no network calls, works in popout windows and RTL layouts
 
 ## Supported file types
 
-| Category      | Extensions                                       |
-| ------------- | ------------------------------------------------ |
-| Documents     | `.pdf`, `.doc`, `.docx`, `.odt`                  |
-| Spreadsheets  | `.xls`, `.xlsx`, `.ods`                          |
-| Presentations | `.ppt`, `.pptx`, `.odp`                          |
-| Images        | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`, `.bmp`, `.tiff` |
-| Data          | `.csv`, `.json`, `.xml`, `.yaml`, `.yml`         |
-| Archives      | `.zip`, `.rar`, `.7z`, `.tar`, `.gz`             |
-| Audio         | `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`  |
-| Video         | `.mp4`, `.mov`, `.avi`, `.mkv`, `.webm`          |
-| Web / Code    | `.html`, `.htm`, `.js`, `.ts`, `.py`, `.css`     |
-| eBook         | `.epub`                                          |
+| Category      | Extensions                                                                 |
+| ------------- | -------------------------------------------------------------------------- |
+| Obsidian      | `.md`, `.canvas`, `.base`                                                  |
+| Documents     | `.pdf`, `.doc`, `.docx`, `.odt`, `.rtf`, `.txt`, `.log`                    |
+| Spreadsheets  | `.xls`, `.xlsx`, `.ods`                                                    |
+| Presentations | `.ppt`, `.pptx`, `.odp`                                                    |
+| Images        | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`, `.bmp`, `.tiff`, `.heic`, `.avif`, `.ico` |
+| Data          | `.csv`, `.tsv`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.sql`  |
+| Archives      | `.zip`, `.rar`, `.7z`, `.tar`, `.gz`                                       |
+| Audio         | `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`                            |
+| Video         | `.mp4`, `.mov`, `.avi`, `.mkv`, `.webm`                                    |
+| Web / Code    | `.html`, `.htm`, `.css`, `.js`, `.jsx`, `.ts`, `.tsx`, `.py`, `.sh`, `.bash`, `.go`, `.rs`, `.java`, `.c`, `.cpp` |
+| eBook         | `.epub`, `.mobi`, `.azw3`                                                  |
 
 ## Installation
 
@@ -36,7 +39,7 @@ Download `main.js`, `manifest.json` and `styles.css` from the [latest release](h
 
 ## Development
 
-See [docs/setup.md](./docs/setup.md). In short: `npm install`, then `npm run dev` (watch) or `npm run build`.
+See [docs/setup.md](./docs/setup.md). In short: `npm install`, then `npm run dev` (watch), `npm run build`, `npm run lint`, or `npm test`.
 
 ## Contributing
 

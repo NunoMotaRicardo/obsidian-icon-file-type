@@ -1,221 +1,359 @@
-import { Plugin } from 'obsidian';
-import pdfIcon from './icons/pdf.png';
-import wordIcon from './icons/word.png';
-import excelIcon from './icons/excel.png';
-import powerpointIcon from './icons/powerpoint.png';
-import pngIcon from './icons/png.png';
-import obsidianColorIcon from './icons/obsidian-color.png';
+import { FileView, Plugin, TFile, WorkspaceLeaf } from 'obsidian';
+import {
+  extractExtension,
+  IconSpriteManager,
+  resolveIconSpec,
+} from './src/icons';
+import { IconFileTypeSettingTab, mergeSettings } from './src/settings';
+import { DEFAULT_SETTINGS, type IconFileTypeSettings } from './src/types';
 
-const ICON_CLASS = 'ift-icon';
-const HAS_ICON_CLASS = 'ift-has-icon';
-const ICON_EXT_ATTR = 'data-ift-ext';
+export const ICON_CLASS = 'ift-icon';
+export const HAS_ICON_CLASS = 'ift-has-icon';
+export const ICON_ID_ATTR = 'data-ift-id';
+const SIZE_VAR = '--ift-icon-size';
 
-// ---------------------------------------------------------------------------
-// Icon helpers
-// ---------------------------------------------------------------------------
-type IconSpec =
-  | { kind: 'img'; src: string; alt: string }
-  | { kind: 'badge'; color: string; label: string };
-
-function img(src: string, alt: string): IconSpec {
-  return { kind: 'img', src, alt };
+interface LeafWithTabHeader extends WorkspaceLeaf {
+  tabHeaderEl?: HTMLElement;
 }
 
-function badge(color: string, label: string): IconSpec {
-  return { kind: 'badge', color, label };
+type ViewKind = 'file-explorer' | 'bookmarks' | 'search';
+
+interface ObservedView {
+  observer: MutationObserver;
+  kind: ViewKind;
 }
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function buildIcon(spec: IconSpec): Element {
-  if (spec.kind === 'img') {
-    const el = createEl('img');
-    el.src = spec.src;
-    el.width = 14;
-    el.height = 14;
-    el.alt = spec.alt;
-    return el;
-  }
-  // Font size scales down for longer labels
-  const sizes = [10, 7.5, 6, 5, 4.5];
-  const fs = sizes[Math.min(spec.label.length - 1, sizes.length - 1)];
-  const svg = activeDocument.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('width', '14');
-  svg.setAttribute('height', '14');
-  const rect = activeDocument.createElementNS(SVG_NS, 'rect');
-  rect.setAttribute('width', '16');
-  rect.setAttribute('height', '16');
-  rect.setAttribute('rx', '3');
-  rect.setAttribute('fill', spec.color);
-  const text = activeDocument.createElementNS(SVG_NS, 'text');
-  text.setAttribute('x', '8');
-  text.setAttribute('y', '11');
-  text.setAttribute('text-anchor', 'middle');
-  text.setAttribute('fill', 'white');
-  text.setAttribute('font-size', String(fs));
-  text.setAttribute('font-family', 'system-ui,sans-serif');
-  text.setAttribute('font-weight', 'bold');
-  text.textContent = spec.label;
-  svg.append(rect, text);
-  return svg;
-}
-
-const FILE_ICONS: Readonly<Record<string, IconSpec>> = {
-  // ── Obsidian ──────────────────────────────────────────────────────────────
-  md:     img(obsidianColorIcon, 'Markdown'),
-  canvas: img(obsidianColorIcon, 'Canvas'),
-
-  // ── Office / Documents ────────────────────────────────────────────────────
-  pdf:  img(pdfIcon, 'PDF'),
-  doc:  img(wordIcon, 'Word'),
-  docx: img(wordIcon, 'Word'),
-  xls:  img(excelIcon, 'Excel'),
-  xlsx: img(excelIcon, 'Excel'),
-  ppt:  img(powerpointIcon, 'PowerPoint'),
-  pptx: img(powerpointIcon, 'PowerPoint'),
-  odt:  img(wordIcon, 'ODT'),
-  ods:  img(excelIcon, 'ODS'),
-  odp:  img(powerpointIcon, 'ODP'),
-
-  // ── Data ──────────────────────────────────────────────────────────────────
-  csv:  badge('#00897B', 'CSV'),   // teal
-  json: badge('#FF7043', '{}'),    // deep-orange
-  xml:  badge('#FF7043', 'XML'),
-  yaml: badge('#FF7043', 'YML'),
-  yml:  badge('#FF7043', 'YML'),
-
-  // ── Archives ──────────────────────────────────────────────────────────────
-  zip:  badge('#F9A825', 'ZIP'),   // amber
-  rar:  badge('#F9A825', 'RAR'),
-  '7z': badge('#F9A825', '7Z'),
-  tar:  badge('#795548', 'TAR'),   // brown
-  gz:   badge('#795548', 'GZ'),
-
-  // ── Images ────────────────────────────────────────────────────────────────
-  png:  img(pngIcon, 'IMG'),
-  jpg:  img(pngIcon, 'IMG'),
-  jpeg: img(pngIcon, 'IMG'),
-  gif:  img(pngIcon, 'GIF'),
-  webp: img(pngIcon, 'IMG'),
-  svg:  img(pngIcon, 'SVG'),
-  bmp:  img(pngIcon, 'IMG'),
-  tiff: img(pngIcon, 'TIF'),
-
-  // ── Audio ─────────────────────────────────────────────────────────────────
-  mp3:  badge('#AB47BC', '\u266A'),  // ♪ purple
-  wav:  badge('#AB47BC', '\u266A'),
-  ogg:  badge('#AB47BC', '\u266A'),
-  flac: badge('#AB47BC', '\u266A'),
-  m4a:  badge('#AB47BC', '\u266A'),
-  aac:  badge('#AB47BC', '\u266A'),
-
-  // ── Video ─────────────────────────────────────────────────────────────────
-  mp4:  badge('#5C6BC0', '\u25B6'),  // ▶ indigo
-  mov:  badge('#5C6BC0', '\u25B6'),
-  avi:  badge('#5C6BC0', '\u25B6'),
-  mkv:  badge('#5C6BC0', '\u25B6'),
-  webm: badge('#5C6BC0', '\u25B6'),
-
-  // ── Web / Code ────────────────────────────────────────────────────────────
-  html: badge('#FF6F00', 'HTML'),  // amber
-  htm:  badge('#FF6F00', 'HTML'),
-  js:   badge('#F9A825', 'JS'),    // yellow
-  ts:   badge('#1E88E5', 'TS'),    // blue
-  py:   badge('#29B6F6', 'Py'),    // light-blue
-  css:  badge('#7E57C2', 'CSS'),   // purple
-
-  // ── eBook ─────────────────────────────────────────────────────────────────
-  epub: badge('#8D6E63', 'EPUB'),  // brown
-};
-
-// ---------------------------------------------------------------------------
-// Plugin
-// ---------------------------------------------------------------------------
 export default class IconFileTypePlugin extends Plugin {
-  private observer: MutationObserver | null = null;
-  private updateTimer: number | null = null;
+  settings: IconFileTypeSettings = { ...DEFAULT_SETTINGS };
+  private sprites = new IconSpriteManager();
+  private observers = new Map<HTMLElement, ObservedView>();
+  private trackedDocs = new Set<Document>();
+  private refreshTimer: number | null = null;
 
-  async onload() {
+  async onload(): Promise<void> {
+    const saved = (await this.loadData()) as Partial<IconFileTypeSettings> | null;
+    this.settings = mergeSettings(saved);
+
+    this.addSettingTab(new IconFileTypeSettingTab(this.app, this));
+
     this.app.workspace.onLayoutReady(() => {
-      this.updateAllIcons();
-      this.startObserver();
+      this.syncAll();
 
-      // Keep icons in sync when the vault changes. Registered after layout is
-      // ready to skip the 'create' event Obsidian fires for each file on load.
-      this.registerEvent(this.app.vault.on('rename', () => this.scheduleUpdate()));
-      this.registerEvent(this.app.vault.on('create', () => this.scheduleUpdate()));
-      this.registerEvent(this.app.vault.on('delete', () => this.scheduleUpdate()));
-    });
-  }
-
-  onunload() {
-    this.observer?.disconnect();
-    if (this.updateTimer !== null) window.clearTimeout(this.updateTimer);
-    activeDocument.querySelectorAll(`.${ICON_CLASS}`).forEach(el => el.remove());
-    activeDocument.querySelectorAll(`.${HAS_ICON_CLASS}`).forEach(el => el.classList.remove(HAS_ICON_CLASS));
-  }
-
-  // ── Observer ──────────────────────────────────────────────────────────────
-
-  private startObserver() {
-    const container = activeDocument.querySelector('.nav-files-container');
-    if (!container) return;
-
-    this.observer = new MutationObserver((mutations) => {
-      // Ignore mutations caused by our own icon insertions
-      const relevant = mutations.some(m =>
-        [...m.addedNodes, ...m.removedNodes].some(
-          n => n.instanceOf(Element) && !n.classList.contains(ICON_CLASS)
-        )
+      // Registered after layout is ready to skip the 'create' event Obsidian
+      // fires for each file on startup.
+      this.registerEvent(
+        this.app.vault.on('rename', () => this.scheduleSync())
       );
-      if (relevant) this.scheduleUpdate();
+      this.registerEvent(
+        this.app.vault.on('create', () => this.scheduleSync())
+      );
+      this.registerEvent(
+        this.app.vault.on('delete', () => this.scheduleSync())
+      );
     });
 
-    this.observer.observe(container, { childList: true, subtree: true });
-  }
-
-  // ── Update helpers ────────────────────────────────────────────────────────
-
-  /** Debounced update – coalesces rapid vault/DOM events into one pass. */
-  private scheduleUpdate() {
-    if (this.updateTimer !== null) window.clearTimeout(this.updateTimer);
-    this.updateTimer = window.setTimeout(() => {
-      this.updateAllIcons();
-      this.updateTimer = null;
-    }, 80);
-  }
-
-  private updateAllIcons() {
-    activeDocument.querySelectorAll<HTMLElement>('.nav-file-title').forEach(el =>
-      this.applyIcon(el)
+    this.registerEvent(
+      this.app.workspace.on('layout-change', () => this.scheduleSync())
+    );
+    this.registerEvent(
+      this.app.workspace.on('active-leaf-change', () => this.scheduleSync())
+    );
+    this.registerEvent(
+      this.app.workspace.on('file-open', () => this.updateTabHeaders())
     );
   }
 
-  private applyIcon(el: HTMLElement) {
-    const path = el.getAttribute('data-path') ?? '';
-    const ext = path.split('.').pop()?.toLowerCase() ?? '';
-    const spec = FILE_ICONS[ext];
+  onunload(): void {
+    if (this.refreshTimer !== null) {
+      window.clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
+    }
 
-    const existing = el.querySelector<HTMLElement>(`.${ICON_CLASS}`);
+    for (const { observer } of this.observers.values()) {
+      observer.disconnect();
+    }
+    this.observers.clear();
 
-    // Nothing to show and nothing present – fast exit
+    for (const doc of this.getAllDocuments()) {
+      doc.querySelectorAll(`.${ICON_CLASS}`).forEach(el => el.remove());
+      doc
+        .querySelectorAll(`.${HAS_ICON_CLASS}`)
+        .forEach(el => el.classList.remove(HAS_ICON_CLASS));
+      doc.body.style.removeProperty(SIZE_VAR);
+    }
+    this.trackedDocs.clear();
+    this.sprites.clearAll();
+  }
+
+  async saveSettings(): Promise<void> {
+    await this.saveData(this.settings);
+    // Reset sprites so edited custom colors/labels regenerate cleanly
+    this.sprites.clearAll();
+    for (const doc of this.getAllDocuments()) {
+      doc.querySelectorAll(`.${ICON_CLASS}`).forEach(el => el.remove());
+      doc
+        .querySelectorAll(`.${HAS_ICON_CLASS}`)
+        .forEach(el => el.classList.remove(HAS_ICON_CLASS));
+    }
+    this.syncAll();
+  }
+
+  // ── Scheduling & full sync ────────────────────────────────────────────────
+
+  private scheduleSync(): void {
+    if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
+    this.refreshTimer = window.setTimeout(() => {
+      this.refreshTimer = null;
+      this.syncAll();
+    }, 80);
+  }
+
+  private syncAll(): void {
+    this.pruneDisconnected();
+    this.applySizeVariable();
+    this.syncObservedView('file-explorer', '.nav-files-container', this.settings.views.fileExplorer);
+    this.syncObservedView('bookmarks', '.view-content', this.settings.views.bookmarks);
+    this.syncObservedView('search', '.search-result-container', this.settings.views.search);
+    this.updateTabHeaders();
+  }
+
+  private getAllDocuments(): Set<Document> {
+    const docs = new Set<Document>(this.trackedDocs);
+    docs.add(activeDocument);
+    this.app.workspace.iterateAllLeaves(leaf => {
+      const doc = leaf.view.containerEl.doc;
+      if (doc) docs.add(doc);
+    });
+    return docs;
+  }
+
+  private applySizeVariable(): void {
+    const value = this.settings.scaleWithFont
+      ? '1em'
+      : `${this.settings.iconSize}px`;
+    for (const doc of this.getAllDocuments()) {
+      this.trackedDocs.add(doc);
+      doc.body.style.setProperty(SIZE_VAR, value);
+    }
+  }
+
+  private pruneDisconnected(): void {
+    for (const [container, entry] of this.observers.entries()) {
+      if (!container.isConnected) {
+        entry.observer.disconnect();
+        this.observers.delete(container);
+      }
+    }
+    this.sprites.pruneDisconnected();
+  }
+
+  // ── View observers & incremental updates ──────────────────────────────────
+
+  private syncObservedView(
+    kind: ViewKind,
+    containerSelector: string,
+    enabled: boolean
+  ): void {
+    const leaves = this.app.workspace.getLeavesOfType(kind);
+    const activeContainers = new Set<HTMLElement>();
+
+    for (const leaf of leaves) {
+      const container =
+        leaf.view.containerEl.querySelector<HTMLElement>(containerSelector);
+      if (!container) continue;
+      this.trackedDocs.add(container.doc);
+
+      if (!enabled) {
+        this.clearIconsIn(container);
+        continue;
+      }
+
+      activeContainers.add(container);
+      this.updateAllRowsIn(container, kind);
+
+      if (!this.observers.has(container)) {
+        this.attachObserver(container, kind);
+      }
+    }
+
+    // Disconnect observers for this kind that are disabled or no longer active
+    for (const [container, entry] of this.observers.entries()) {
+      if (entry.kind === kind && !activeContainers.has(container)) {
+        entry.observer.disconnect();
+        this.observers.delete(container);
+      }
+    }
+  }
+
+  private attachObserver(container: HTMLElement, kind: ViewKind): void {
+    const rowSelector = this.getRowSelector(kind);
+
+    const observer = new MutationObserver(mutations => {
+      const targets = new Set<HTMLElement>();
+
+      for (const m of mutations) {
+        if (m.type === 'attributes' && m.target.instanceOf(HTMLElement)) {
+          if (m.target.matches(rowSelector)) {
+            targets.add(m.target);
+          }
+          continue;
+        }
+
+        for (const node of Array.from(m.addedNodes)) {
+          if (!node.instanceOf(HTMLElement)) continue;
+          if (node.classList.contains(ICON_CLASS)) continue;
+
+          if (node.matches(rowSelector)) {
+            targets.add(node);
+          }
+          node
+            .querySelectorAll<HTMLElement>(rowSelector)
+            .forEach(el => targets.add(el));
+        }
+      }
+
+      for (const el of targets) {
+        this.updateRow(el, kind);
+      }
+    });
+
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-path'],
+    });
+
+    this.observers.set(container, { observer, kind });
+  }
+
+  private getRowSelector(kind: ViewKind): string {
+    switch (kind) {
+      case 'file-explorer':
+        return '.nav-file-title';
+      case 'bookmarks':
+        return '.tree-item-self[data-path]';
+      case 'search':
+        return '.search-result-file-title';
+    }
+  }
+
+  private updateAllRowsIn(container: HTMLElement, kind: ViewKind): void {
+    const selector = this.getRowSelector(kind);
+    container
+      .querySelectorAll<HTMLElement>(selector)
+      .forEach(el => this.updateRow(el, kind));
+  }
+
+  private updateRow(el: HTMLElement, kind: ViewKind): void {
+    const ext = this.resolveRowExtension(el, kind);
+    this.applyIconToElement(el, ext, 'prepend');
+  }
+
+  private resolveRowExtension(el: HTMLElement, kind: ViewKind): string {
+    const dataPath = el.getAttribute('data-path');
+
+    if (kind === 'bookmarks') {
+      if (!dataPath) return '';
+      const abstractFile = this.app.vault.getAbstractFileByPath(dataPath);
+      // Skip folders / non-file bookmarks
+      if (abstractFile && !(abstractFile instanceof TFile)) return '';
+      return abstractFile instanceof TFile
+        ? abstractFile.extension.toLowerCase()
+        : extractExtension(dataPath);
+    }
+
+    if (kind === 'search') {
+      if (dataPath) return extractExtension(dataPath);
+      const inner = el.querySelector<HTMLElement>('.tree-item-inner');
+      const text = inner?.textContent?.trim() ?? '';
+      if (!text) return '';
+      const fromText = extractExtension(text);
+      if (fromText) return fromText;
+      // Obsidian strips .md from Markdown titles in search results
+      const mdCandidate = this.app.vault.getAbstractFileByPath(`${text}.md`);
+      if (mdCandidate instanceof TFile) return 'md';
+      return 'md';
+    }
+
+    return dataPath ? extractExtension(dataPath) : '';
+  }
+
+  // ── Tab headers ───────────────────────────────────────────────────────────
+
+  private updateTabHeaders(): void {
+    const enabled = this.settings.views.tabHeaders;
+
+    this.app.workspace.iterateAllLeaves(leaf => {
+      const tabHeaderEl = (leaf as LeafWithTabHeader).tabHeaderEl;
+      if (!tabHeaderEl) return;
+
+      const titleContainer =
+        tabHeaderEl.querySelector<HTMLElement>('.workspace-tab-header-inner') ??
+        tabHeaderEl;
+      const titleEl = titleContainer.querySelector<HTMLElement>(
+        '.workspace-tab-header-inner-title'
+      );
+
+      if (!enabled || !(leaf.view instanceof FileView) || !leaf.view.file) {
+        this.removeIconFrom(titleContainer);
+        return;
+      }
+
+      const ext = leaf.view.file.extension.toLowerCase();
+      this.applyIconToElement(
+        titleContainer,
+        ext,
+        titleEl ? { before: titleEl } : 'prepend'
+      );
+    });
+  }
+
+  // ── DOM icon application ──────────────────────────────────────────────────
+
+  private applyIconToElement(
+    container: HTMLElement,
+    ext: string,
+    placement: 'prepend' | { before: HTMLElement }
+  ): void {
+    const spec = resolveIconSpec(ext, this.settings);
+    const existing = container.querySelector<HTMLElement>(`:scope > .${ICON_CLASS}`);
+
     if (!spec && !existing) return;
+    if (existing && spec && existing.getAttribute(ICON_ID_ATTR) === spec.id) {
+      return;
+    }
 
-    // Already showing the right icon – skip DOM write
-    if (existing && existing.getAttribute(ICON_EXT_ATTR) === ext) return;
-
-    // Remove stale icon (wrong ext or ext no longer mapped)
     existing?.remove();
-    el.classList.remove(HAS_ICON_CLASS);
+    container.classList.remove(HAS_ICON_CLASS);
 
     if (!spec) return;
 
-    const span = createSpan();
+    const doc = container.doc;
+    const span = doc.createElement('span');
     span.className = ICON_CLASS;
-    span.setAttribute(ICON_EXT_ATTR, ext);
-    span.appendChild(buildIcon(spec));
-    el.prepend(span);
-    el.classList.add(HAS_ICON_CLASS);
+    span.setAttribute(ICON_ID_ATTR, spec.id);
+    span.setAttribute('aria-hidden', 'true');
+    span.appendChild(this.sprites.createIconSvg(doc, spec));
+
+    if (placement === 'prepend') {
+      container.prepend(span);
+    } else {
+      container.insertBefore(span, placement.before);
+    }
+    container.classList.add(HAS_ICON_CLASS);
+  }
+
+  private removeIconFrom(container: HTMLElement): void {
+    const existing = container.querySelector<HTMLElement>(`:scope > .${ICON_CLASS}`);
+    existing?.remove();
+    container.classList.remove(HAS_ICON_CLASS);
+  }
+
+  private clearIconsIn(container: HTMLElement): void {
+    container.querySelectorAll(`.${ICON_CLASS}`).forEach(el => el.remove());
+    container
+      .querySelectorAll(`.${HAS_ICON_CLASS}`)
+      .forEach(el => el.classList.remove(HAS_ICON_CLASS));
   }
 }

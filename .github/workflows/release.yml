@@ -48,6 +48,7 @@ jobs:
             # rather than shipping.
             - run: npm run lint
             - run: npm run build
+            - run: npm test
 
             - name: Verify source, version, and generated release assets
               run: |
