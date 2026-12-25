@@ -140,12 +140,13 @@ export default class IconFileTypePlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.updateAllIcons();
       this.startObserver();
-    });
 
-    // Keep icons in sync when the vault changes
-    this.registerEvent(this.app.vault.on('rename', () => this.scheduleUpdate()));
-    this.registerEvent(this.app.vault.on('create', () => this.scheduleUpdate()));
-    this.registerEvent(this.app.vault.on('delete', () => this.scheduleUpdate()));
+      // Keep icons in sync when the vault changes. Registered after layout is
+      // ready to skip the 'create' event Obsidian fires for each file on load.
+      this.registerEvent(this.app.vault.on('rename', () => this.scheduleUpdate()));
+      this.registerEvent(this.app.vault.on('create', () => this.scheduleUpdate()));
+      this.registerEvent(this.app.vault.on('delete', () => this.scheduleUpdate()));
+    });
   }
 
   onunload() {
