@@ -1,22 +1,53 @@
-/* Icon File Type – explorer sidebar icons */
+/* Icon File Type – inline SVG icons across Obsidian views */
+
+.ift-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 .ift-icon {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   vertical-align: middle;
   line-height: 1;
-  /* Sit naturally in the flow next to the filename */
   position: relative;
-  top: -1px;
+  top: -0.5px;
 }
 
 .ift-icon svg {
   display: block;
+  width: var(--ift-icon-size, 1em);
+  height: var(--ift-icon-size, 1em);
 }
 
-/* Tighten spacing when our icon is present so the row stays compact */
+/* Tighten spacing in file explorer when our icon is present */
 .nav-file-title.ift-has-icon .nav-file-title-content {
-  padding-left: 0;
+  padding-inline-start: 0;
+}
+
+/* Keep tab header icons aligned with tab title */
+.workspace-tab-header-inner.ift-has-icon .ift-icon {
+  top: 0;
+  margin-inline-end: 5px;
+}
+
+/* Compact layout for custom extension rules in settings */
+.ift-custom-rule .setting-item-info {
+  display: none;
+}
+
+.ift-custom-rule .setting-item-control {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 8px;
+}
+
+.ift-custom-rule .setting-item-control input[type="text"] {
+  flex: 1;
+  min-width: 80px;
 }

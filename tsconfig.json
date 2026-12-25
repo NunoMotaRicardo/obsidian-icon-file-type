@@ -6,9 +6,9 @@
     "target": "ES2018",
     "allowSyntheticDefaultImports": true,
     "moduleResolution": "bundler",
-    "strictNullChecks": true,
+    "strict": true,
     "importHelpers": true,
     "lib": ["ES2018", "DOM", "DOM.Iterable"]
   },
-  "include": ["**/*.ts"]
+  "include": ["main.ts", "src/**/*.ts", "tests/**/*.ts"]
 }

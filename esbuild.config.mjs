@@ -15,7 +15,6 @@ const ctx = await esbuild.context({
   sourcemap: prod ? false : 'inline',
   treeShaking: true,
   outfile: `${outDir}/main.js`,
-  loader: { '.png': 'dataurl' },
 });
 
 if (prod) {

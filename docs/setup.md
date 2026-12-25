@@ -93,17 +93,18 @@ touch .hotreload                            # macOS / Linux
 
 ## Supported file types
 
-The plugin shows icons for the following extensions in the file explorer sidebar:
+The plugin shows icons for the following extensions (plus any custom extensions configured in Settings):
 
-| Category   | Extensions                                      |
-| ---------- | ----------------------------------------------- |
-| Documents  | pdf, doc, docx, odt                             |
-| Spreadsheets | xls, xlsx, ods                                |
-| Presentations | ppt, pptx, odp                               |
-| Images     | png, jpg, jpeg, gif, webp, svg, bmp, tiff       |
-| Data       | csv, json, xml, yaml, yml                       |
-| Archives   | zip, rar, 7z, tar, gz                           |
-| Audio      | mp3, wav, ogg, flac, m4a, aac                   |
-| Video      | mp4, mov, avi, mkv, webm                        |
-| Web / Code | html, htm, js, ts, py, css                      |
-| eBook      | epub                                            |
+| Category      | Extensions                                                                 |
+| ------------- | -------------------------------------------------------------------------- |
+| Obsidian      | md, canvas, base                                                           |
+| Documents     | pdf, doc, docx, odt, rtf, txt, log                                         |
+| Spreadsheets  | xls, xlsx, ods                                                             |
+| Presentations | ppt, pptx, odp                                                             |
+| Images        | png, jpg, jpeg, gif, webp, svg, bmp, tiff, heic, avif, ico                 |
+| Data          | csv, tsv, json, xml, yaml, yml, toml, ini, sql                             |
+| Archives      | zip, rar, 7z, tar, gz                                                      |
+| Audio         | mp3, wav, ogg, flac, m4a, aac                                              |
+| Video         | mp4, mov, avi, mkv, webm                                                   |
+| Web / Code    | html, htm, css, js, jsx, ts, tsx, py, sh, bash, go, rs, java, c, cpp       |
+| eBook         | epub, mobi, azw3                                                           |
