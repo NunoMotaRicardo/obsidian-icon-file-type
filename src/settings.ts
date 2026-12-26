@@ -351,6 +351,10 @@ export class IconFileTypeSettingTab extends PluginSettingTab {
   }
 
   display(): void {
+    this.renderLegacy();
+  }
+
+  private renderLegacy(): void {
     const { containerEl } = this;
     containerEl.empty();
 
@@ -456,7 +460,7 @@ export class IconFileTypeSettingTab extends PluginSettingTab {
           .onChange(async value => {
             this.plugin.settings.scaleWithFont = value;
             await this.plugin.saveSettings();
-            this.display();
+            this.renderLegacy();
           })
       );
 
@@ -508,7 +512,7 @@ export class IconFileTypeSettingTab extends PluginSettingTab {
               color: '#0288D1',
             });
             await this.plugin.saveSettings();
-            this.display();
+            this.renderLegacy();
           })
       );
 
@@ -546,7 +550,7 @@ export class IconFileTypeSettingTab extends PluginSettingTab {
             .onClick(async () => {
               this.plugin.settings.customMappings.splice(index, 1);
               await this.plugin.saveSettings();
-              this.display();
+              this.renderLegacy();
             })
         );
     });
