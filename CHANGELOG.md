@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-26
+
+### Fixed
+- Replaced `instanceof win.HTMLElement` in `isHTMLElement()` with a cross-window-safe `nodeType`/`namespaceURI` check to satisfy `obsidianmd/prefer-instanceof` without using deprecated `Node.instanceOf()`.
+- Extracted the legacy settings tab renderer into `renderLegacy()` so internal re-renders no longer call deprecated `PluginSettingTab.display()`.
+
 ## [1.2.1] - 2026-12-26
 
 ### Added

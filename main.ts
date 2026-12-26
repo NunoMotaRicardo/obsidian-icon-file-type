@@ -16,11 +16,11 @@ interface LeafWithTabHeader extends WorkspaceLeaf {
   tabHeaderEl?: HTMLElement;
 }
 
-type WindowWithHTMLElement = Window & { HTMLElement: typeof HTMLElement };
-
 function isHTMLElement(node: Node): node is HTMLElement {
-  const win = node.win as WindowWithHTMLElement;
-  return node instanceof win.HTMLElement;
+  return (
+    node.nodeType === Node.ELEMENT_NODE &&
+    (node as Element).namespaceURI === 'http://www.w3.org/1999/xhtml'
+  );
 }
 
 type ViewKind = 'file-explorer' | 'bookmarks' | 'search';
