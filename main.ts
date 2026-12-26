@@ -16,6 +16,13 @@ interface LeafWithTabHeader extends WorkspaceLeaf {
   tabHeaderEl?: HTMLElement;
 }
 
+type WindowWithHTMLElement = Window & { HTMLElement: typeof HTMLElement };
+
+function isHTMLElement(node: Node): node is HTMLElement {
+  const win = node.win as WindowWithHTMLElement;
+  return node instanceof win.HTMLElement;
+}
+
 type ViewKind = 'file-explorer' | 'bookmarks' | 'search';
 
 interface ObservedView {
@@ -192,7 +199,7 @@ export default class IconFileTypePlugin extends Plugin {
       const targets = new Set<HTMLElement>();
 
       for (const m of mutations) {
-        if (m.type === 'attributes' && m.target.instanceOf(HTMLElement)) {
+        if (m.type === 'attributes' && isHTMLElement(m.target)) {
           if (m.target.matches(rowSelector)) {
             targets.add(m.target);
           }
@@ -200,7 +207,7 @@ export default class IconFileTypePlugin extends Plugin {
         }
 
         for (const node of Array.from(m.addedNodes)) {
-          if (!node.instanceOf(HTMLElement)) continue;
+          if (!isHTMLElement(node)) continue;
           if (node.classList.contains(ICON_CLASS)) continue;
 
           if (node.matches(rowSelector)) {
@@ -330,15 +337,17 @@ export default class IconFileTypePlugin extends Plugin {
     if (!spec) return;
 
     const doc = container.doc;
-    const span = doc.createElement('span');
-    span.className = ICON_CLASS;
-    span.setAttribute(ICON_ID_ATTR, spec.id);
-    span.setAttribute('aria-hidden', 'true');
+    const span = container.createSpan({
+      cls: ICON_CLASS,
+      attr: {
+        [ICON_ID_ATTR]: spec.id,
+        'aria-hidden': 'true',
+      },
+      prepend: placement === 'prepend',
+    });
     span.appendChild(this.sprites.createIconSvg(doc, spec));
 
-    if (placement === 'prepend') {
-      container.prepend(span);
-    } else {
+    if (placement !== 'prepend') {
       container.insertBefore(span, placement.before);
     }
     container.classList.add(HAS_ICON_CLASS);
