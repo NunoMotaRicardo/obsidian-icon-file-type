@@ -1,7 +1,7 @@
 {
 	"id": "icon-file-type",
 	"name": "Icon File Type",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"minAppVersion": "1.1.0",
 	"description": "Show crisp SVG file-type icons in the file explorer, bookmarks, search results, and tab headers.",
 	"author": "NunoMotaRicardo",
