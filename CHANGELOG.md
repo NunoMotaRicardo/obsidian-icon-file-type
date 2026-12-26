@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
+### Added
+- Declarative settings API (`getSettingDefinitions()`, `getControlValue()`, `setControlValue()`) so plugin settings appear in Obsidian 1.13+ settings search, while keeping `display()` as a fallback for older Obsidian versions.
+
+### Changed
+- Raised `minAppVersion` to `1.1.0` to match `ExtraButtonComponent.setTooltip()`.
+- Replaced `doc.createElement('span')` with Obsidian's `createSpan()` helper, removed deprecated `SliderComponent.setDynamicTooltip()`, and replaced deprecated `Node.instanceOf()` with a cross-window-safe `HTMLElement` check.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
